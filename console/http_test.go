@@ -376,6 +376,26 @@ func TestHttpWithHeadersMap(t *testing.T) {
 	}
 }
 
+func TestHttpMaxResponseBytes(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("0123456789abcdef"))
+	}))
+	defer ts.Close()
+
+	_, err := Http().MaxResponseBytes(8).Get(ts.URL)
+	if err == nil {
+		t.Fatal("expected response size error")
+	}
+
+	resp, err := Http().MaxResponseBytes(32).Get(ts.URL)
+	if err != nil {
+		t.Fatalf("request under limit failed: %v", err)
+	}
+	if resp.Body() != "0123456789abcdef" {
+		t.Fatalf("unexpected body: %q", resp.Body())
+	}
+}
+
 func TestHttpGetNonExistentHost(t *testing.T) {
 	_, err := Http().
 		Timeout(100 * time.Millisecond).

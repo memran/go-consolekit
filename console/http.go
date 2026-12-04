@@ -11,16 +11,17 @@ import (
 )
 
 type HttpClient struct {
-	baseURL     string
-	headers     map[string]string
-	query       map[string]string
-	timeout     time.Duration
-	retryCount  int
-	retryDelay  time.Duration
-	contentType string
-	token       string
-	username    string
-	password    string
+	baseURL         string
+	headers         map[string]string
+	query           map[string]string
+	timeout         time.Duration
+	retryCount      int
+	retryDelay      time.Duration
+	contentType     string
+	token           string
+	username        string
+	password        string
+	maxResponseSize int64
 }
 
 type Response struct {
@@ -66,6 +67,13 @@ func (h *HttpClient) WithBasicAuth(username, password string) *HttpClient {
 
 func (h *HttpClient) Timeout(d time.Duration) *HttpClient {
 	h.timeout = d
+	return h
+}
+
+// MaxResponseBytes caps how much of a response body is read into memory. A
+// non-positive value disables the cap.
+func (h *HttpClient) MaxResponseBytes(n int64) *HttpClient {
+	h.maxResponseSize = n
 	return h
 }
 
@@ -194,7 +202,7 @@ func (h *HttpClient) doRequest(method, urlStr string, body io.Reader) (*Response
 			continue
 		}
 
-		bodyBytes, readErr := io.ReadAll(resp.Body)
+		bodyBytes, readErr := readHTTPBody(resp.Body, h.maxResponseSize)
 		resp.Body.Close()
 		if readErr != nil {
 			lastErr = readErr
@@ -214,6 +222,22 @@ func (h *HttpClient) doRequest(method, urlStr string, body io.Reader) (*Response
 	}
 
 	return nil, lastErr
+}
+
+// readHTTPBody enforces the response-size cap. It reads at most limit+1 bytes
+// so an oversized response is detected without buffering the whole payload.
+func readHTTPBody(r io.Reader, limit int64) ([]byte, error) {
+	if limit <= 0 {
+		return io.ReadAll(r)
+	}
+	data, err := io.ReadAll(io.LimitReader(r, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > limit {
+		return nil, fmt.Errorf("response body exceeds %d bytes", limit)
+	}
+	return data, nil
 }
 
 func (h *HttpClient) client() *http.Client {

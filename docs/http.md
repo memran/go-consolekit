@@ -17,6 +17,7 @@ func (h *HttpClient) WithHeaders(headers map[string]string) *HttpClient
 func (h *HttpClient) WithToken(token string) *HttpClient
 func (h *HttpClient) WithBasicAuth(username, password string) *HttpClient
 func (h *HttpClient) Timeout(d time.Duration) *HttpClient
+func (h *HttpClient) MaxResponseBytes(n int64) *HttpClient
 func (h *HttpClient) Retry(count int, delay time.Duration) *HttpClient
 func (h *HttpClient) WithQuery(key, value string) *HttpClient
 func (h *HttpClient) ContentType(ct string) *HttpClient
