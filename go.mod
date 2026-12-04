@@ -1,4 +1,4 @@
-module go-consolekit
+module github.com/memran/go-consolekit
 
 go 1.25.0
 
