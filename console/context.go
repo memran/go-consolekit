@@ -17,6 +17,7 @@ type Context struct {
 	optionsMap    map[string]string
 	input         *Input
 	output        *Output
+	remainingArgs []string
 }
 
 func newContext(parent context.Context) *Context {
@@ -31,6 +32,10 @@ func newContext(parent context.Context) *Context {
 
 func (c *Context) Arg(name string) string {
 	return c.argsMap[name]
+}
+
+func (c *Context) RemainingArgs() []string {
+	return c.remainingArgs
 }
 
 func (c *Context) Option(name string) string {

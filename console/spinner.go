@@ -28,6 +28,10 @@ func (s *Spinner) Success(text string) {
 	}
 }
 
+func (s *Spinner) UpdateText(text string) {
+	s.spin.Suffix = " " + text
+}
+
 func (s *Spinner) Error(text string) {
 	s.spin.Stop()
 	NewCLIRenderer().Error(text)

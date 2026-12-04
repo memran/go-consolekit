@@ -4,6 +4,7 @@ import "fmt"
 
 type Registry struct {
 	commands map[string]Command
+	ordered  []string
 }
 
 func NewRegistry() *Registry {
@@ -18,6 +19,7 @@ func (r *Registry) Add(command Command) {
 		panic(fmt.Sprintf("command already registered: %s", name))
 	}
 	r.commands[name] = command
+	r.ordered = append(r.ordered, name)
 }
 
 func (r *Registry) Find(name string) (Command, error) {
@@ -29,9 +31,11 @@ func (r *Registry) Find(name string) (Command, error) {
 }
 
 func (r *Registry) All() []Command {
-	cmds := make([]Command, 0, len(r.commands))
-	for _, cmd := range r.commands {
-		cmds = append(cmds, cmd)
+	cmds := make([]Command, 0, len(r.ordered))
+	for _, name := range r.ordered {
+		if cmd, ok := r.commands[name]; ok {
+			cmds = append(cmds, cmd)
+		}
 	}
 	return cmds
 }

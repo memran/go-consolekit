@@ -319,6 +319,9 @@ func (a *App) buildCobraCommand(cmd Command) *cobra.Command {
 					ctx.argsMap[arg.Name] = arg.defaultVal
 				}
 			}
+			if len(args) > len(config.Arguments) {
+				ctx.remainingArgs = args[len(config.Arguments):]
+			}
 
 			for _, opt := range config.Options {
 				val, _ := cobraCmd.Flags().GetString(opt.Name)
@@ -353,7 +356,7 @@ func (a *App) buildCobraCommand(cmd Command) *cobra.Command {
 			return nil
 		}
 	} else {
-		cobraCmd.Args = cobra.NoArgs
+		cobraCmd.Args = cobra.ArbitraryArgs
 	}
 
 	return cobraCmd
